@@ -60,25 +60,48 @@ const FAQ_GROUP_LABELS: Record<string, string> = {
   updates: "UPDATES & SUPPORT",
 };
 
-/** Groups CMS FAQs into the same shape the static fallback uses. */
-function groupFaqs(items: FaqItem[]): FaqGroup[] {
-  const byGroup = new Map<string, [string, string][]>();
+/** Merges CMS FAQs into the static fallback groups so seeded subsets don't hide categories. */
+function mergeFaqGroups(baseGroups: FaqGroup[], items: FaqItem[]): FaqGroup[] {
+  if (items.length === 0) return baseGroups;
+
+  const merged = new Map<string, FaqGroup>(
+    baseGroups.map((group) => [
+      group.id,
+      { id: group.id, label: group.label, questions: [...group.questions] },
+    ]),
+  );
+
   for (const item of items) {
-    const bucket = byGroup.get(item.group) ?? [];
-    bucket.push([item.question, item.answer]);
-    byGroup.set(item.group, bucket);
+    const existing = merged.get(item.group);
+    const normalized = item.question.trim().toLowerCase();
+    if (existing) {
+      const matchIndex = existing.questions.findIndex(
+        ([question]) => question.trim().toLowerCase() === normalized,
+      );
+      if (matchIndex >= 0) {
+        existing.questions[matchIndex] = [item.question, item.answer];
+      } else {
+        existing.questions.push([item.question, item.answer]);
+      }
+    } else {
+      merged.set(item.group, {
+        id: item.group,
+        label: FAQ_GROUP_LABELS[item.group] ?? item.group.toUpperCase(),
+        questions: [[item.question, item.answer]],
+      });
+    }
   }
 
   const ordered: FaqGroup[] = [];
   for (const id of FAQ_GROUP_ORDER) {
-    const questions = byGroup.get(id);
-    if (questions && questions.length > 0) {
-      ordered.push({ id, label: FAQ_GROUP_LABELS[id] ?? id.toUpperCase(), questions });
-      byGroup.delete(id);
+    const group = merged.get(id);
+    if (group && group.questions.length > 0) {
+      ordered.push(group);
+      merged.delete(id);
     }
   }
-  for (const [id, questions] of byGroup) {
-    ordered.push({ id, label: FAQ_GROUP_LABELS[id] ?? id.toUpperCase(), questions });
+  for (const group of merged.values()) {
+    if (group.questions.length > 0) ordered.push(group);
   }
   return ordered;
 }
@@ -240,7 +263,9 @@ export default function Home() {
   }, []);
 
   const liveFaqGroups: FaqGroup[] =
-    publicContent && publicContent.faqs.length > 0 ? groupFaqs(publicContent.faqs) : (faqGroups as FaqGroup[]);
+    publicContent && publicContent.faqs.length > 0
+      ? mergeFaqGroups(faqGroups as FaqGroup[], publicContent.faqs)
+      : (faqGroups as FaqGroup[]);
 
   // Keep the active FAQ tab valid when CMS content changes.
   const resolvedFaqGroupId = liveFaqGroups.some((group) => group.id === activeGroup)
@@ -742,7 +767,7 @@ export default function Home() {
 
       <section className="join-section" id="join"><div className="section join-inner"><div className="section-kicker"><span>07 / REGISTRATION</span><span>JOIN THE PROGRAM</span></div><div className="join-content"><div><p className="overline">READY TO JOIN?</p><h2>Register<br /><em>now.</em></h2><p className="join-copy">Join the Campus Ambassador Program (CAP) initiative for E-Cell IIT BHU. Complete your registration to access missions and start earning points.</p><a className="button button-primary" href="/portal/signup">REGISTER NOW <Arrow /></a></div><div className="application-details"><h3>Already registered?</h3><p>Sign in to view your dashboard, submit task evidence, and track your ranking.</p><a className="text-link" href="/portal/login">SIGN IN TO PORTAL <Arrow /></a></div></div></div></section>
 
-      <footer className="site-footer"><div className="footer-top"><a className="brand" href="#top" aria-label="Campus Ambassador Program, E-Cell IIT BHU"><ECellLogo /><span className="brand-divider" aria-hidden="true" /><span className="brand-name">CAMPUS AMBASSADOR PROGRAM<span className="brand-sub">INITIATIVE  /  2026</span></span></a><p>Built by fans. Powered by campus spirit.<br />An independent fan-made initiative.</p><a className="back-top" href="#top">BACK TO TOP ↑</a></div></footer>
+      <footer className="site-footer"><div className="footer-top"><a className="brand" href="#top" aria-label="Campus Ambassador Program, E-Cell IIT BHU"><ECellLogo /><span className="brand-divider" aria-hidden="true" /><span className="brand-name">CAMPUS AMBASSADOR PROGRAM<span className="brand-sub">INITIATIVE  /  2026</span></span></a><p>Campus Ambassador Program · E-Cell IIT BHU.<br />Empowering student entrepreneurship across campuses.</p><a className="back-top" href="#top">BACK TO TOP ↑</a></div></footer>
       </div>
     </main>
   );

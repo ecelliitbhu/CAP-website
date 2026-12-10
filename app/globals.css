@@ -1308,3 +1308,120 @@ html.cap-intro-bypass .hero-interface .hero-copy {
   opacity: 1 !important;
   transform: none !important;
 }
+
+/* ============================================================================
+   BACKGROUND & UI READABILITY REFINEMENT
+   Tones down the fixed background artwork, masks top-edge image streaking,
+   adds frosted separation to alternating sections, and improves contrast.
+   Start animation (.entry-screen, .video-layer) and reveal transitions are
+   intentionally left untouched.
+   ============================================================================ */
+.hero-background-image {
+  filter: brightness(0.76) saturate(0.86) contrast(1.04);
+}
+
+.worldtree-shade {
+  opacity: 1;
+  background:
+    linear-gradient(90deg, rgba(6, 9, 8, 0.86) 0%, rgba(6, 9, 8, 0.48) 46%, rgba(6, 9, 8, 0.42) 100%),
+    linear-gradient(180deg, rgba(6, 9, 8, 0.88) 0%, rgba(6, 9, 8, 0.18) 20%, rgba(6, 9, 8, 0.34) 72%, rgba(6, 9, 8, 0.92) 100%);
+}
+
+.hero-grid {
+  opacity: 0.1;
+}
+
+.hero-orbit {
+  opacity: 0.35;
+}
+
+.journey-section,
+.missions-section,
+.faq-section {
+  background: rgba(8, 12, 10, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.section-kicker span:last-child {
+  color: #c8cfc2;
+  background: rgba(7, 10, 9, 0.72);
+  padding: 6px 12px;
+  border: 1px solid rgba(211, 177, 103, 0.22);
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+@media (max-width: 640px) {
+  .worldtree-shade {
+    background:
+      linear-gradient(90deg, rgba(6, 9, 8, 0.9) 0%, rgba(6, 9, 8, 0.58) 55%, rgba(6, 9, 8, 0.48) 100%),
+      linear-gradient(180deg, rgba(6, 9, 8, 0.9) 0%, rgba(6, 9, 8, 0.25) 22%, rgba(6, 9, 8, 0.45) 75%, rgba(6, 9, 8, 0.94) 100%);
+  }
+}
+
+/* Sticky header with subtle glass blur */
+.site-header {
+  position: sticky;
+  top: 0;
+  background: rgba(9, 11, 8, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Clean hero description without multi-line underline clutter */
+.hero-description-highlight {
+  color: #ebe5d6;
+  text-decoration: none;
+  text-shadow: none;
+}
+
+/* Refined button elevation shadows */
+.button,
+.main-nav .nav-join {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+/* Cleaner benefit cards without double borders, scanlines, or Papyrus font */
+.benefit-card-face {
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.benefit-card-face:before,
+.benefit-card-front:after,
+.benefit-card-back:after {
+  display: none;
+}
+
+.benefit-card-back h3 {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-shadow: none;
+}
+
+.benefit-card-back p {
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.65;
+  letter-spacing: 0;
+  color: #d8d0be;
+  text-shadow: none;
+}
+
+/* Remove extra decorative glyphs between sections */
+.journey-section:after,
+.benefits-section:after,
+.missions-section:after,
+.leaderboard-section:after,
+.faq-section:after {
+  display: none;
+}
